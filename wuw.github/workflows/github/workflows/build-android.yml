@@ -1,0 +1,24 @@
+name: Build native
+on: workflow_dispatch
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test core
+        run: |
+          g++ -O2 -std=c++17 test_core.cpp mesher_core.cpp -o t_core
+          ./t_core
+      - name: Get godot-cpp
+        run: git clone --depth 1 -b 4.4 https://github.com/godotengine/godot-cpp godot-cpp
+      - run: pip install scons
+      - name: Build Android arm64
+        run: |
+          unset ANDROID_HOME ANDROID_SDK_ROOT
+          scons platform=android arch=arm64 target=template_debug -j4
+          scons platform=android arch=arm64 target=template_release -j4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libworldblocks-android-arm64
+          path: bin/*.so
+          
